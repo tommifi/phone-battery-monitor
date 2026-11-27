@@ -145,3 +145,9 @@ Calendario: da oggi nessuna modifica. Sera del 21/11: comando di riepilogo (n. 3
 - Il journal dello script UPS parte dal 24/11: i mesi precedenti non sono ricostruibili da qui. Lo script non scrive file propri.
 - Differenza codice 6/10 -> 20/11 (visibile): solo la riga di riepilogo UPS nel log.
 - Senza la patch del 20/11 il Pi si sarebbe spento da solo dal 24/11 (cella sotto 3,2 V con rete presente).
+
+## Sottotensioni Pi e funzioni vitali (27/11, da remoto)
+- Kernel "Undervoltage detected": 241 il 24/11, 4 il 26/11, 441 il 27/11 (conteggio parziale, journal kernel incompleto prima del 24/11; il 20/11 ne erano state viste 2). Raffiche: 03-05 e 09-11 locali del 27/11; 04:00-04:20 circa 1/min, 09:50-10:10 circa 2-3/min. Ingresso in= scende a 4,85-4,95 V nei minuti interessati, poi torna a 5,0 V. Carico normale (3 W). Pi stabile, nessun riavvio dal 19/11 19:56, UPS carica (4,17-4,24 V).
+- Nessun legame dimostrato con lo status 3 del telefono del 27/11 04:04 (guasto A resta senza causa). Causa delle sottotensioni non nota (ipotesi: alimentatore o cavo, da verificare al ritorno).
+- Da progettare al ritorno: controllo unico delle funzioni vitali con heartbeat Telegram giornaliero (il silenzio e il segnale di Pi spento), CSV permanente, allarmi per episodio: uptime/riavvii, get_throttled, temperatura, disco, UPS (stallo di ricarica), Tailscale/rete, servizi, telefono (livello, status, ADB, sys.usb.state).
+- Comando di controllo remoto manuale: n. 90 (sola lettura, timeout). Non aggiungere unit o script da remoto (deciso il 27/11).
