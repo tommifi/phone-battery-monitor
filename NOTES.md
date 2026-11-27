@@ -138,3 +138,10 @@ Calendario: da oggi nessuna modifica. Sera del 21/11: comando di riepilogo (n. 3
 - 27/11 04:14:53 allarme Telegram not charging (livello 74%, status 3 per 20 min con avg_ma +74): il ciclo porta delle 04:14:55-04:15:01 ha ripristinato status 2 entro le 04:24, senza reboot del telefono. Prima prova dal vivo del recupero su uno status 3 reale. Causa ignota (guasto A del 1/11 non spiegato).
 - Cicli 40/80 regolari fino al 26/11 (fase 40->80 del 25/11 lunga 10,7 h).
 - UPS del Pi: il 27/11 16:13 la cella risulta a 4,199 V, charging=disabled, ac=ok (ricaricata; il 20/11 era a 3,377 V). Come sia successo non e noto. Supera la nota UPS del 20/11 sulla cella morta; la patch x1205-ups.py resta attiva.
+
+## Aggiornamento 27/11 (da remoto, partito il 20/11)
+- Regola: da remoto solo sola lettura, con timeout. Mai toccare reboot/shutdown del Pi, tailscale, rete/ufw, sshd, fstab, boot, UPS/GPIO/bootloader.
+- UPS X1205: dal 24/11 03:37 (3,201 V) al 27/11 08:12 (3,101 V) la cella e scesa con charging=enabled e ac=ok, senza ricarica. Il 27/11 tra 08:12 e 08:16 la tensione e saltata da 3,101 a 3,375 V e poi e salita con regolarita a 4,10 V (09:57). Nessuna variazione di temperatura (56 C) o ingresso (5,0 V) nel minuto del salto. Nessuno ha toccato il Pi dal 20/11. Causa non nota.
+- Il journal dello script UPS parte dal 24/11: i mesi precedenti non sono ricostruibili da qui. Lo script non scrive file propri.
+- Differenza codice 6/10 -> 20/11 (visibile): solo la riga di riepilogo UPS nel log.
+- Senza la patch del 20/11 il Pi si sarebbe spento da solo dal 24/11 (cella sotto 3,2 V con rete presente).
