@@ -133,3 +133,8 @@ Calendario: da oggi nessuna modifica. Sera del 21/11: comando di riepilogo (n. 3
 - Cella UPS: ferma a 0,1%, tensione in calo 3,544 V (18/11) -> 3,377 V (20/11 11:59), nonostante charging=enabled e ac=ok. Causa non verificata (cella morta, contatto, ricarica non effettiva). LED di carica non ancora controllato.
 - Non noto: cosa fa la scheda se la cella scende molto sotto 3,2 V con rete presente (potrebbe tagliare i 5 V). Con blackout il Pi cade comunque.
 - Da rivedere al ritorno: cella UPS, alimentatore e cavo del Pi (sottotensioni 06:28 del 20/11).
+
+## Aggiornamento 27/11
+- 27/11 04:14:53 allarme Telegram not charging (livello 74%, status 3 per 20 min con avg_ma +74): il ciclo porta delle 04:14:55-04:15:01 ha ripristinato status 2 entro le 04:24, senza reboot del telefono. Prima prova dal vivo del recupero su uno status 3 reale. Causa ignota (guasto A del 1/11 non spiegato).
+- Cicli 40/80 regolari fino al 26/11 (fase 40->80 del 25/11 lunga 10,7 h).
+- UPS del Pi: il 27/11 16:13 la cella risulta a 4,199 V, charging=disabled, ac=ok (ricaricata; il 20/11 era a 3,377 V). Come sia successo non e noto. Supera la nota UPS del 20/11 sulla cella morta; la patch x1205-ups.py resta attiva.
