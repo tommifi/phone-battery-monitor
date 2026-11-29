@@ -171,3 +171,10 @@ Comando di controllo ZUK: dumpsys battery + wakefulness + tail ~/zuk_current_log
 - Nessun timer, cron, unit utente o repo riavvia lo ZUK periodicamente. Il "48 ore" in gramaddict/sentinel/block_guard.py e la pausa del BOT dopo "Action blocked" (block_lock.json), non un reboot. Il README della sentinella dice che non riavvia il telefono. grampilot.service cita reboot solo in un commento sul linger.
 - Unici adb reboot: recupero not-charging del monitor (dopo 120 cicli, tetto 24 h in memoria) e quelli manuali. Senza reboot periodico healthd cresce con l'uptime (97% a 9 giorni).
 - IN SOSPESO, serve il si di Tommaso: reboot condizionale notturno. Script separato in sola lettura + timer utente, dry-run 3-4 notti, poi attivo. Condizioni: ora 03:00-05:00, healthd >40% in 2 letture, uptime telefono >=24 h, livello >30%, ADB Wi-Fi ok, tetto 1 reboot/24 h su FILE, Telegram a ogni reboot. Prima eccezione alla regola "niente script nuovi da remoto".
+
+## Storico reboot ZUK da zuk_health_log.csv (29/11, colonna 2 = uptime in secondi)
+- 15 reboot dal 2/9 (UTC): 2/9, 10/9 (172 h), 19/9 (231 h), 28/9 (202 h), 6/10 (186 h), 12-13/10 (152 h), 18/10 (131 h), 22-23/10 (101 h), 27/10 (114 h), 2/11 (142 h e poi 5 h), 7/11 (102 h), 17-18/11 (232 h), 20/11 (65 h), 29/11 (207 h). Intervallo tipico 4-10 giorni.
+- 7/11, 20/11 e 29/11 sono reboot manuali di prova. Per gli altri non e noto se spontanei.
+- healthd al 97% visto a 207 h di uptime. Reboot condizionale (healthd >40%) scatterebbe di fatto ogni 6-8 giorni.
+- zuk_health_log.csv ha gia l'uptime; mancano healthd e wakefulness (da registrare nel CSV dello script del reboot condizionale, se approvato).
+- Comando affidabile per i reboot: awk su colonna 2 solo se numerica, calo > 10000 s.
