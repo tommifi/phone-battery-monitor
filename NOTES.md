@@ -1,5 +1,18 @@
 # NOTES.md - phone-battery-monitor (consolidato 29/11/2026)
 
+## Contesto
+- Repo: ~/repos/phone-battery-monitor (GitHub tommifi/phone-battery-monitor), Raspberry Pi 5 (Debian, Pi raggiungibile via Tailscale).
+- Telefono: ZUK Z2 (ShenQi Z2-PLUS) attaccato alla porta USB del Pi: uhubctl -l 1 -p 1. Seriale USB 4a64b8f0, ADB Wi-Fi 192.168.100.115:5555.
+- Il monitor (servizio utente battery-monitor.service) tiene la batteria tra 40 e 80%: spegne la porta all'80%, la riaccende al 40%.
+- Il bot GramAddict e la sua sentinella (gramaddict-sentinel) girano sullo stesso telefono e si gestiscono in un'ALTRA chat.
+- Il bot sta sempre in funzione: consumo 50-330 mA nelle giornate leggere, 400-700 mA in quelle pesanti.
+- Batteria vecchia gonfia, sostituita il 18/10/2026 (capacita misurata circa 3,5 Ah).
+
+## Scadenza
+- il 22/11/2026  Tommaso resta 45 giorni senza accesso diretto a PC e cellulare.
+- Il Pi resta raggiungibile via Tailscale, ma serve un dispositivo da cui collegarsi: il recupero deve essere AUTOMATICO.
+- Obiettivo: robustezza, non diagnosi. Ultimi 2 giorni prima della partenza: nessuna modifica.
+
 ## Regole di lavoro (leggere per prime)
 - Rispondere in italiano; codice, log e docstring in inglese, con logger e docstring per ogni funzione e classe.
 - Un comando o gruppo di comandi alla volta, NUMERATO (ripartire da 1 nella nuova chat), mirato a consumare pochi token.
@@ -48,3 +61,28 @@ Controllo ZUK:
 timeout 60 bash -c 'adb -s 192.168.100.115:5555 shell "uptime; dumpsys cpuinfo | grep -a healthd | head -1 | cut -c1-80; dumpsys battery | grep -aE \"USB powered|status|level|Charge counter\"; dumpsys power | grep -aE mWakefulness="; tail -4 ~/zuk_current_log.csv | tr -d "\r" | cut -d, -f2,4,5,8; journalctl --user -u battery-monitor -S "-24 hours" --no-pager | grep -E "stopping charge|resuming charge|not charging|Fail-safe|Power loss|cycling|reboot" | cut -c1-110 | tail -6'
 Cella UPS (andamento): journalctl -u x1205-ups --since "-2 days" -o short-iso --no-pager | grep -a " UPS " | awk "NR%720==1" | cut -c1-80
 Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8 V, ZUK sotto 30%, allarmi Telegram.
+\n
+## Aggiornamento 29/11 sera (leggere dopo le regole di lavoro)
+- Nuova chat: ripartire la numerazione dei comandi da 1.
+- Tommaso ha autorizzato (eccezione alla regola "niente script nuovi") tre script di sola lettura o dry-run, fuori dal monitor (fermo a 328b237). Commit: 88dc924 (zuk_vitals), f52cc6d (zuk_heartbeat), 467adf6 (zuk_reboot_guard). Test: 126 passati.
+- zuk_vitals.py: timer zuk-vitals.timer a :10 e :40, ADB Wi-Fi solo, scrive ~/zuk_vitals.csv (UTC): adb_ok, uptime, load, livello, status, usb_powered, Charge counter, temperatura, wakefulness, healthd_pct, top1-3 processi, uptime e temperatura Pi. healthd vuoto = sotto la soglia di dumpsys cpuinfo (sano). Manca la tensione UPS nel CSV.
+- zuk_heartbeat.py: zuk-heartbeat.timer ogni giorno 09:00 Lima, Telegram via ~/.config/telegram/infra.env. Prima riga [OK]/[ALERT], avvisi con "!". Avvisi: servizio non active, ZUK sotto 30%, healthd sopra 40%, ADB giu, logger fermo da piu di 1 h, disco sopra 90%, CPU Pi sopra 80 C, UPS sotto 3,8 V o senza ac=ok, porta spenta sotto 35%, porta accesa sopra 85%. throttled=0x50000 mostrato ma senza avviso. Prova reale del 29/11 13:24: journal "heartbeat sent" (non confermata la ricezione sul Telegram).
+- zuk_reboot_guard.py: zuk-reboot-guard.timer a :20 e :50, SOLO DRY-RUN (nel service manca --execute), scrive decisioni in ~/zuk_reboot_guard.csv. Condizioni tutte insieme: ora 03-05 Lima, healthd sopra 40% nelle ultime 2 righe, ADB ok, righe fresche (meno di 45 min), uptime telefono almeno 24 h, livello sopra 10%, usb_powered=true, almeno 24 h dall'ultimo reboot (stato in ~/.local/state/zuk-reboot-guard.json, scritto PRIMA del reboot). Soglia 10% e scelta mia, non misurata.
+- Fusi: Pi in ora Lima (-05); zuk_health_log.csv e zuk_vitals.csv in UTC; zuk_current_log.csv in ora Lima.
+- Rimozione: systemctl --user disable --now zuk-vitals.timer zuk-heartbeat.timer zuk-reboot-guard.timer.
+
+## Fatti nuovi 29/11
+- zuk_health_logger (repo gramaddict, altra chat) legge via seriale USB 4a64b8f0: con la porta spenta il telefono non e sul bus, quindi nel suo CSV mancano i livelli nelle scariche (righe vuote dopo le 13:00 UTC). Non modificarlo.
+- Notte 28-29/11: livello fermo a 13-15% per circa 12 h con porta accesa (drenaggio healthd compensava la carica); reboot del telefono alle 02:39 Lima ha risolto (healthd 0,3%).
+- Ciclo 80->40 verificato oggi: porta spenta e tenuta a 80%, scarica con bot attivo circa 5% ogni 38 min. La parte 40% (riaccensione) NON ancora verificata.
+- Il Charge counter non e proporzionale al livello (983 mAh a 29%, 1901 mAh a 48%): usare solo differenze tra letture successive. La stima "capacita 3,5 Ah" non e confermata.
+- uhubctl senza sudo non legge la porta (regola sudoers solo per on/off): per lo stato usare telefono (USB powered) e CSV.
+- Riga UPS nel journal: "4.188V 101.9% charging=disabled ac=ok in=5.00V 6.5W 63.1C fan=4285 RPM".
+
+## In sospeso (aggiornato)
+1. Verifica riaccensione a 40%: journal "resuming charge", USB powered true, status 2 (comando 6 del vecchio chat).
+2. Aggiungere al heartbeat una riga con l'ultima decisione del guard.
+3. Chiedere all'altra chat: dopo un reboot del telefono, bot e sentinella ripartono da soli? Se no, il reboot notturno lascia il bot spento.
+4. Dopo 3-4 notti di dry-run: guardare ~/zuk_reboot_guard.csv (righe tra 03:00 e 05:00 Lima) e decidere --execute.
+5. Aggiungere la tensione UPS al CSV; allarme livello basso gia coperto dal heartbeat.
+6. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
