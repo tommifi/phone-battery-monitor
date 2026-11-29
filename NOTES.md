@@ -61,7 +61,6 @@ Controllo ZUK:
 timeout 60 bash -c 'adb -s 192.168.100.115:5555 shell "uptime; dumpsys cpuinfo | grep -a healthd | head -1 | cut -c1-80; dumpsys battery | grep -aE \"USB powered|status|level|Charge counter\"; dumpsys power | grep -aE mWakefulness="; tail -4 ~/zuk_current_log.csv | tr -d "\r" | cut -d, -f2,4,5,8; journalctl --user -u battery-monitor -S "-24 hours" --no-pager | grep -E "stopping charge|resuming charge|not charging|Fail-safe|Power loss|cycling|reboot" | cut -c1-110 | tail -6'
 Cella UPS (andamento): journalctl -u x1205-ups --since "-2 days" -o short-iso --no-pager | grep -a " UPS " | awk "NR%720==1" | cut -c1-80
 Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8 V, ZUK sotto 30%, allarmi Telegram.
-\n
 ## Aggiornamento 29/11 sera (leggere dopo le regole di lavoro)
 - Nuova chat: ripartire la numerazione dei comandi da 1.
 - Tommaso ha autorizzato (eccezione alla regola "niente script nuovi") tre script di sola lettura o dry-run, fuori dal monitor (fermo a 328b237). Commit: 88dc924 (zuk_vitals), f52cc6d (zuk_heartbeat), 467adf6 (zuk_reboot_guard). Test: 126 passati.
