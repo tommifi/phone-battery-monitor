@@ -151,3 +151,18 @@ Calendario: da oggi nessuna modifica. Sera del 21/11: comando di riepilogo (n. 3
 - Nessun legame dimostrato con lo status 3 del telefono del 27/11 04:04 (guasto A resta senza causa). Causa delle sottotensioni non nota (ipotesi: alimentatore o cavo, da verificare al ritorno).
 - Da progettare al ritorno: controllo unico delle funzioni vitali con heartbeat Telegram giornaliero (il silenzio e il segnale di Pi spento), CSV permanente, allarmi per episodio: uptime/riavvii, get_throttled, temperatura, disco, UPS (stallo di ricarica), Tailscale/rete, servizi, telefono (livello, status, ADB, sys.usb.state).
 - Comando di controllo remoto manuale: n. 90 (sola lettura, timeout). Non aggiungere unit o script da remoto (deciso il 27/11).
+
+## HANDOFF 29/11/2026 (nuova chat: ripartire i comandi da 1)
+Situazione: Tommaso e partito il 20/11, accesso solo remoto (SSH/Tailscale). REGOLA: solo sola lettura con timeout. Mai toccare reboot/shutdown del Pi, tailscale, rete/ufw, sshd, fstab, boot, UPS/GPIO/bootloader. Nessuna unit o script nuovo da remoto (deciso 27/11). Codice monitor fermo a 328b237. Reboot del telefono (adb reboot) ammesso, provato il 7/11, 20/11 e 29/11.
+Bot gramaddict: SPENTO da Tommaso il 29/11 (gram-off, gramaddict e timer inactive), si gestisce in un'altra chat. Instagram 431 viene riaperto dalla sentinella dopo i reboot.
+
+Fatti 27-29/11:
+- 27/11 04:14 e 28/11 04:21: allarme Telegram not charging (74% e 47%), ciclo porta eseguito; il 27/11 ha ripristinato status 2 entro 10 min, reboot a 120 cicli mai scattato.
+- 28/11: livello sceso a 15-17%. Schermo sempre acceso (screen_off_timeout 2147483647, stay_on_while_plugged_in=7, luminosita 0), bot in pausa ma riparte ogni ora. healthd al 97% CPU a 9 giorni di uptime del telefono (nota 10).
+- 29/11 02:4x: adb reboot del telefono. Rientro ADB USB+Wi-Fi in pochi minuti, sys.usb.state corretto a adb dal monitor. Poi schermo in sleep: Charge counter 633006 -> 798924 uAh in 22 min, livello 16 -> 22%, healthd non piu in testa. Causa healthd NON dimostrata. Il Charge counter si azzera col reboot: confrontare solo letture successive.
+- UPS X1205: cella ferma a ~3,1 V con charging=enabled dal 24/11 al 27/11 08:12, poi risalita da sola a 4,10 V; ora 4,17-4,24 V. Patch x1205-ups.py (shutdown solo con rete assente) attiva dal 20/11. Causa dello stallo ignota.
+- Sottotensioni Pi: raffiche 24/11 (241), 27/11 (441), ingresso 4,85-4,95 V. Pi stabile, nessun riavvio dal 19/11 19:56. Alimentatore/cavo da verificare al ritorno.
+
+Non deciso: stay_on_while_plugged_in=7 (altra chat), allarme Telegram per livello basso con porta accesa (non esiste), controllo unico con heartbeat giornaliero (da progettare al ritorno).
+Prossimi controlli: comando 90 ogni 2-3 giorni; comando 84 (cella UPS); comando 92 (sottotensioni per giorno). Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8 V, ZUK sotto 30%, allarmi Telegram.
+Comando di controllo ZUK: dumpsys battery + wakefulness + tail ~/zuk_current_log.csv + journalctl --user -u battery-monitor.
