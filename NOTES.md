@@ -166,3 +166,8 @@ Fatti 27-29/11:
 Non deciso: stay_on_while_plugged_in=7 (altra chat), allarme Telegram per livello basso con porta accesa (non esiste), controllo unico con heartbeat giornaliero (da progettare al ritorno).
 Prossimi controlli: comando 90 ogni 2-3 giorni; comando 84 (cella UPS); comando 92 (sottotensioni per giorno). Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8 V, ZUK sotto 30%, allarmi Telegram.
 Comando di controllo ZUK: dumpsys battery + wakefulness + tail ~/zuk_current_log.csv + journalctl --user -u battery-monitor.
+
+## Verifica reboot ZUK (29/11, comando 105-106)
+- Nessun timer, cron, unit utente o repo riavvia lo ZUK periodicamente. Il "48 ore" in gramaddict/sentinel/block_guard.py e la pausa del BOT dopo "Action blocked" (block_lock.json), non un reboot. Il README della sentinella dice che non riavvia il telefono. grampilot.service cita reboot solo in un commento sul linger.
+- Unici adb reboot: recupero not-charging del monitor (dopo 120 cicli, tetto 24 h in memoria) e quelli manuali. Senza reboot periodico healthd cresce con l'uptime (97% a 9 giorni).
+- IN SOSPESO, serve il si di Tommaso: reboot condizionale notturno. Script separato in sola lettura + timer utente, dry-run 3-4 notti, poi attivo. Condizioni: ora 03:00-05:00, healthd >40% in 2 letture, uptime telefono >=24 h, livello >30%, ADB Wi-Fi ok, tetto 1 reboot/24 h su FILE, Telegram a ogni reboot. Prima eccezione alla regola "niente script nuovi da remoto".
