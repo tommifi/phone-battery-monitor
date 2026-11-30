@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -108,3 +108,27 @@ def test_build_message_ok_and_alert(monkeypatch: pytest.MonkeyPatch) -> None:
     message = zh.build_message(NOW)
     assert message.startswith("[ALERT]")
     assert "! service x=failed" in message
+
+
+def test_guard_section_empty(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No guard decisions give a warning."""
+    monkeypatch.setattr(zh, "read_tail_rows", lambda path, count: [])
+    _, warns = zh.guard_section(NOW)
+    assert warns == ["reboot guard has no decisions"]
+
+
+def test_guard_section_fresh_and_stale(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fresh decisions give no warning and count triggers; old ones warn."""
+    fresh = {
+        "timestamp_utc": (NOW - timedelta(minutes=10)).isoformat(),
+        "decision": "skip",
+        "reason": "outside_window",
+    }
+    trigger = dict(fresh, decision="would_reboot")
+    monkeypatch.setattr(zh, "read_tail_rows", lambda path, count: [trigger, fresh])
+    lines, warns = zh.guard_section(NOW)
+    assert warns == []
+    assert "1 trigger" in lines[0]
+    old = dict(fresh, timestamp_utc=(NOW - timedelta(hours=3)).isoformat())
+    monkeypatch.setattr(zh, "read_tail_rows", lambda path, count: [old])
+    assert any("stale" in w for w in zh.guard_section(NOW)[1])

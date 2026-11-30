@@ -31,6 +31,8 @@ SEND_TIMEOUT_SECONDS = 15
 SYSTEM_SERVICES = ("tailscaled", "x1205-ups")
 USER_SERVICES = ("battery-monitor", "zuk-vitals.timer")
 ROWS_24H = 48
+GUARD_PATH = Path.home() / "zuk_reboot_guard.csv"
+GUARD_TRIGGERS = ("would_reboot", "reboot")
 STALE_SECONDS = 3600
 LOW_LEVEL_PCT = 30.0
 HEALTHD_HIGH_PCT = 40.0
@@ -290,6 +292,31 @@ def zuk_section(
     return lines, warns
 
 
+def guard_section(now: datetime) -> tuple[list[str], list[str]]:
+    """Summarise the latest decisions of the reboot guard.
+
+    Args:
+        now: Current time (timezone-aware).
+
+    Returns:
+        Tuple of (info lines, warning strings).
+    """
+    rows = read_tail_rows(GUARD_PATH, ROWS_24H)
+    if not rows:
+        return ["Guard: no decisions"], ["reboot guard has no decisions"]
+    last = rows[-1]
+    warns: list[str] = []
+    age = row_age_minutes(last, now)
+    if age is None or age * 60 > STALE_SECONDS:
+        warns.append("reboot guard stale or unreadable")
+    triggers = sum(1 for r in rows if r.get("decision") in GUARD_TRIGGERS)
+    line = (
+        f"Guard: last {last.get('decision')}/{last.get('reason')}, "
+        f"{triggers} trigger(s) in 24h"
+    )
+    return [line], warns
+
+
 def build_message(now: datetime) -> str:
     """Build the full heartbeat message.
 
@@ -301,11 +328,12 @@ def build_message(now: datetime) -> str:
     """
     pi_lines, pi_warns = pi_section()
     zuk_lines, zuk_warns = zuk_section(read_tail_rows(VITALS_PATH, ROWS_24H), now)
-    warns = pi_warns + zuk_warns
+    guard_lines, guard_warns = guard_section(now)
+    warns = pi_warns + zuk_warns + guard_warns
     status = "ALERT" if warns else "OK"
     parts = [f"[{status}] ZUK/Pi heartbeat {now:%Y-%m-%d %H:%M} UTC"]
     parts += [f"! {w}" for w in warns]
-    parts += pi_lines + zuk_lines
+    parts += pi_lines + zuk_lines + guard_lines
     return "\n".join(parts)
 
 
