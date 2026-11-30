@@ -85,3 +85,17 @@ Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8
 4. Dopo 3-4 notti di dry-run: guardare ~/zuk_reboot_guard.csv (righe tra 03:00 e 05:00 Lima) e decidere --execute.
 5. Aggiungere la tensione UPS al CSV; allarme livello basso gia coperto dal heartbeat.
 6. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
+\n
+## Aggiornamento 30/11 (ha la precedenza sui sospesi di 29/11 sera)
+- Ciclo 80->40->80 VERIFICATO senza interventi: "stopping charge" 02:55 Lima, "resuming charge" 08:41 Lima del 30/11, carica a circa 5% ogni 30 min. Il comando 6 non serve piu.
+- La notifica Telegram delle 09:00 Lima era il heartbeat [OK] (non un allarme). Il suo orario in testa e UTC (14:00).
+- Heartbeat: aggiunta riga "Guard: last <decisione>/<motivo>, N trigger(s) in 24h" e avviso se il guard non scrive da piu di 1 h (commit caf5bb4).
+- Prima notte di dry-run del guard (03:20-04:50 Lima): 4 decisioni, tutte skip/healthd_not_high.
+- healthd nel CSV: 12% a 07:40 UTC (telefono su da circa 24 h), 4,5% a 09:40 UTC, 0,5% a 14:00 UTC. Letture isolate, nessuna tendenza ancora. Da seguire: il fatto 7 dice che cresce con l'uptime.
+- Un messaggio incollato da un'altra chat sosteneva che il telefono fosse scollegato e da fermare sotto il 40%: smentito dai dati (journal e CSV), nessuna azione.
+
+## In sospeso (30/11)
+1. Chiedere all'altra chat: dopo un reboot del telefono, bot e sentinella ripartono da soli? Senza risposta non attivare --execute.
+2. Dopo 3-4 notti di dry-run (notte 1 fatta il 30/11): guardare ~/zuk_reboot_guard.csv tra 03:00 e 05:00 Lima e ~/zuk_vitals.csv (healthd), poi decidere --execute (aggiungere --execute alla riga ExecStart di zuk-reboot-guard.service).
+3. Tensione UPS nel CSV di vitals (formato riga UPS noto).
+4. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
