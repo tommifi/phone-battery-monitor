@@ -132,3 +132,32 @@ def test_guard_section_fresh_and_stale(monkeypatch: pytest.MonkeyPatch) -> None:
     old = dict(fresh, timestamp_utc=(NOW - timedelta(hours=3)).isoformat())
     monkeypatch.setattr(zh, "read_tail_rows", lambda path, count: [old])
     assert any("stale" in w for w in zh.guard_section(NOW)[1])
+
+
+def test_should_send(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Alerts and forced sends go out; OK goes out only on the alive day."""
+    monkeypatch.setattr(zh, "ALIVE_WEEKDAY", None)
+    assert zh.should_send("[ALERT] x", NOW, False) is True
+    assert zh.should_send("[OK] x", NOW, False) is False
+    assert zh.should_send("[OK] x", NOW, True) is True
+    monkeypatch.setattr(zh, "ALIVE_WEEKDAY", NOW.weekday())
+    assert zh.should_send("[OK] x", NOW, False) is True
+
+
+def test_main_silent_when_ok(monkeypatch: pytest.MonkeyPatch) -> None:
+    """main() sends nothing for [OK] and sends the message for [ALERT]."""
+    sent: list[str] = []
+
+    def fake_send(text: str) -> bool:
+        """Record a Telegram send."""
+        sent.append(text)
+        return True
+
+    monkeypatch.setattr(zh, "ALIVE_WEEKDAY", None)
+    monkeypatch.setattr(zh, "send_telegram", fake_send)
+    monkeypatch.setattr(zh, "build_message", lambda now: "[OK] fine")
+    assert zh.main([]) == 0
+    assert sent == []
+    monkeypatch.setattr(zh, "build_message", lambda now: "[ALERT] bad")
+    assert zh.main([]) == 0
+    assert sent == ["[ALERT] bad"]

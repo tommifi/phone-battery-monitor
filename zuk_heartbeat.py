@@ -2,7 +2,8 @@
 
 Builds one compact status message from the Pi itself and from the last rows of
 zuk_vitals.csv. The first line is [OK] or [ALERT]; warnings follow with "!".
-A missing message is itself a signal: if the Pi is down nothing is sent.
+Only [ALERT] messages are sent (all of them with --always). Silence means
+no alert, or a dead Pi unless the weekly alive day is enabled.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ USER_SERVICES = ("battery-monitor", "zuk-vitals.timer")
 ROWS_24H = 48
 GUARD_PATH = Path.home() / "zuk_reboot_guard.csv"
 GUARD_TRIGGERS = ("would_reboot", "reboot")
+ALIVE_WEEKDAY: int | None = None  # 0 = Monday; None = alerts only
 STALE_SECONDS = 3600
 LOW_LEVEL_PCT = 30.0
 HEALTHD_HIGH_PCT = 40.0
@@ -362,6 +364,22 @@ def send_telegram(text: str) -> bool:
         return False
 
 
+def should_send(message: str, now: datetime, always: bool) -> bool:
+    """Decide whether the heartbeat message must be sent.
+
+    Args:
+        message: The built message (starts with [OK] or [ALERT]).
+        now: Current time (timezone-aware, UTC).
+        always: True to force the send (--always).
+
+    Returns:
+        True for an alert, when forced, or on the optional weekly alive day.
+    """
+    if always or message.startswith("[ALERT]"):
+        return True
+    return ALIVE_WEEKDAY is not None and now.weekday() == ALIVE_WEEKDAY
+
+
 def main(argv: list[str] | None = None) -> int:
     """Build and send the heartbeat.
 
@@ -375,13 +393,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="print the message, do not send it"
     )
+    parser.add_argument(
+        "--always", action="store_true", help="send even without an alert"
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
     )
-    message = build_message(datetime.now(UTC))
+    now = datetime.now(UTC)
+    message = build_message(now)
     if args.dry_run:
         print(message)
+        return 0
+    if not should_send(message, now, args.always):
+        logger.info("no alert, heartbeat not sent")
         return 0
     return 0 if send_telegram(message) else 1
 
