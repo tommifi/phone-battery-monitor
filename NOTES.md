@@ -85,7 +85,6 @@ Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8
 4. Dopo 3-4 notti di dry-run: guardare ~/zuk_reboot_guard.csv (righe tra 03:00 e 05:00 Lima) e decidere --execute.
 5. Aggiungere la tensione UPS al CSV; allarme livello basso gia coperto dal heartbeat.
 6. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
-\n
 ## Aggiornamento 30/11 (ha la precedenza sui sospesi di 29/11 sera)
 - Ciclo 80->40->80 VERIFICATO senza interventi: "stopping charge" 02:55 Lima, "resuming charge" 08:41 Lima del 30/11, carica a circa 5% ogni 30 min. Il comando 6 non serve piu.
 - La notifica Telegram delle 09:00 Lima era il heartbeat [OK] (non un allarme). Il suo orario in testa e UTC (14:00).
@@ -99,3 +98,17 @@ Segnalare subito: riavvio del Pi, tailscaled non active, net-DOWN, UPS sotto 3,8
 2. Dopo 3-4 notti di dry-run (notte 1 fatta il 30/11): guardare ~/zuk_reboot_guard.csv tra 03:00 e 05:00 Lima e ~/zuk_vitals.csv (healthd), poi decidere --execute (aggiungere --execute alla riga ExecStart di zuk-reboot-guard.service).
 3. Tensione UPS nel CSV di vitals (formato riga UPS noto).
 4. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
+
+## Aggiornamento 02/12 (precede 30/11 sui sospesi)
+- Il heartbeat invia SOLO se comincia con [ALERT] (commit 3a88f54): richiesta di Tommaso del 02/12, niente messaggio quotidiano. Il controllo gira comunque ogni giorno alle 09:00 Lima. --always forza l'invio. ALIVE_WEEKDAY = None (0 = ping settimanale il lunedi, da decidere): senza ping, il silenzio vale sia "tutto ok" sia "Pi o rete morti". Gli allarmi immediati del monitor restano attivi.
+- Orologio del Pi corretto (date 02/12 08:41 -05, timedatectl synchronized yes, fuso America/Lima). Il timestamp nel prompt della shell e fermo, ma non viene dalle righe PS1 di ~/.bashrc: origine non trovata, solo estetica.
+- healthd (zuk_vitals.csv, solo letture visibili) per giorno: 29/11 max 10 (uptime 16 h), 30/11 max 13 (40 h), 1/12 max 27 e media 9,5 (64 h), 2/12 max 25 e media 9,8 (78 h). Frequenza di comparsa stabile al 30-45%. Coerente con il fatto 7, non dimostrato (4 giorni, medie solo sulle letture visibili).
+- Guard: regola INVARIATA (due letture consecutive sopra il 40%, uptime telefono almeno 24 h). Notti 1-3 di dry-run: sempre skip/healthd_not_high. La proposta "sopra il 10% in 3 letture su 4" e RITIRATA: scatterebbe a vuoto con i valori attuali. Alternativa da valutare solo con piu dati: trigger sul sintomo (porta accesa e Charge counter fermo per 1 h).
+- Test: 130 passati.
+
+## In sospeso (02/12)
+1. Chiedere all'altra chat: dopo un reboot del telefono, bot e sentinella ripartono da soli? Senza risposta non attivare --execute.
+2. Decidere ALIVE_WEEKDAY (ping settimanale) per i 45 giorni.
+3. Seguire il massimo giornaliero di healthd; se si avvicina al 40% rivedere guard e --execute.
+4. Tensione UPS nel CSV di vitals (formato riga UPS noto).
+5. Al ritorno: alimentatore/cavo del Pi (sottotensioni), cella UPS, blackout non verificato.
