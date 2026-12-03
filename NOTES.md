@@ -43,7 +43,7 @@
 10. adb devices a volte elenca solo il Wi-Fi e non il device USB: rientra da solo, causa ignota.
 
 ## UPS X1205 del Pi e alimentazione
-- Script ~/.local/bin/x1205-ups.py (servizio di sistema x1205-ups.service), copia in ups/x1205-ups.py, backup .bak-20261120. Patch 20/11: shutdown a cella < 3,2 V solo con rete assente.
+- Script ~/.local/bin/x1205-ups.py (servizio di sistema x1205-ups.service), ora gestito nel repo pi-ups (~/repos/pi-ups, github tommifi/pi-ups), backup .bak-20261120. Patch 20/11: shutdown a cella < 3,2 V solo con rete assente.
 - Cella ferma a ~3,1 V con charging=enabled dal 24/11 al 27/11 08:12, poi risalita da sola a 4,10 V; ora 4,17-4,24 V. Causa ignota. Il journal dell'UPS parte dal 24/11.
 - Sottotensioni kernel: 241 il 24/11, 441 il 27/11 (conteggio parziale), ingresso 4,85-4,95 V. Pi stabile, nessun riavvio dal 19/11 19:56. throttled=0x50000. Alimentatore/cavo da verificare al ritorno.
 - Il Pi non si riavvia da solo dopo un blackout: non verificato.
